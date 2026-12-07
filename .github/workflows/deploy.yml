@@ -1,40 +1,48 @@
-
-name: Deploy W Club iPhone Website
+name: Deploy W Club website and Firestore rules
 
 on:
   push:
-    branches:
-      - main
+    paths:
+      - 'WClub-Chat-Polls.zip'
+      - '.github/workflows/deploy.yml'
   workflow_dispatch:
-
-permissions:
-  contents: read
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Get repository files
+      - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Extract W Club website
-        run: unzip -o WClub-iPhone-GitHub.zip -d .
+      - name: Check that the website ZIP exists
+        run: test -f WClub-Chat-Polls.zip
 
-      - name: Set up Node
+      - name: Extract website project
+        run: |
+          mkdir -p "$RUNNER_TEMP/wclub-release"
+          unzip -q WClub-Chat-Polls.zip -d "$RUNNER_TEMP/wclub-release"
+          test -f "$RUNNER_TEMP/wclub-release/wclubwork/package.json"
+          test -f "$RUNNER_TEMP/wclub-release/wclubwork/firestore.rules"
+
+      - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: '22'
 
-      - name: Build website
+      - name: Install dependencies and build website
+        working-directory: ${{ runner.temp }}/wclub-release/wclubwork
         run: |
           npm install
           npm run build
 
-      - name: Deploy to Firebase
-        uses: FirebaseExtended/action-hosting-deploy@v0
+      - name: Authenticate with Google Cloud
+        uses: google-github-actions/auth@v2
         with:
-          repoToken: ${{ secrets.GITHUB_TOKEN }}
-          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_W_CLUB_430CC }}
-          projectId: w-club-430cc
-          channelId: live
+          credentials_json: '${{ secrets.FIREBASE_SERVICE_ACCOUNT_W_CLUB_430CC }}'
+
+      - name: Install Firebase CLI
+        run: npm install --global firebase-tools
+
+      - name: Deploy website and Firestore rules
+        working-directory: ${{ runner.temp }}/wclub-release/wclubwork
+        run: firebase deploy --only hosting,firestore:rules --project w-club-430cc --non-interactive
