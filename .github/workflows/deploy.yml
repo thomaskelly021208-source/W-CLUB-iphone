@@ -4,24 +4,25 @@ name: Deploy W Club website and Firestore rules
 on:
   push:
     paths:
-      - 'WClub-Combined-Calendar-Chat-Update.zip'
+      - 'WClub-Combined-Calendar-Chat-Admin-Update.zip'
       - '.github/workflows/deploy.yml'
   workflow_dispatch:
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
+
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
 
       - name: Check that the website ZIP exists
-        run: test -f WClub-Combined-Calendar-Chat-Update.zip
+        run: test -f WClub-Combined-Calendar-Chat-Admin-Update.zip
 
       - name: Extract website project
         run: |
           mkdir -p "$RUNNER_TEMP/wclub-release"
-          unzip -q WClub-Combined-Calendar-Chat-Update.zip -d "$RUNNER_TEMP/wclub-release"
+          unzip -q WClub-Combined-Calendar-Chat-Admin-Update.zip -d "$RUNNER_TEMP/wclub-release"
           test -f "$RUNNER_TEMP/wclub-release/wclubwork/package.json"
           test -f "$RUNNER_TEMP/wclub-release/wclubwork/firestore.rules"
 
@@ -46,4 +47,5 @@ jobs:
 
       - name: Deploy website and Firestore rules
         working-directory: ${{ runner.temp }}/wclub-release/wclubwork
-        run: firebase deploy --only hosting,firestore:rules --project w-club-430cc --non-interactive
+        run: |
+          firebase deploy --only hosting,firestore:rules --project w-club-430cc --non-interactive
