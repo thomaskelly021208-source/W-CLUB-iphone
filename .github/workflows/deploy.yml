@@ -1,9 +1,10 @@
+
 name: Deploy W Club website and Firestore rules
 
 on:
   push:
     paths:
-      - 'WClub-Chat-Polls.zip'
+      - 'WClub-Combined-Calendar-Chat-Update.zip'
       - '.github/workflows/deploy.yml'
   workflow_dispatch:
 
@@ -15,12 +16,12 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Check that the website ZIP exists
-        run: test -f WClub-Chat-Polls.zip
+        run: test -f WClub-Combined-Calendar-Chat-Update.zip
 
       - name: Extract website project
         run: |
           mkdir -p "$RUNNER_TEMP/wclub-release"
-          unzip -q WClub-Chat-Polls.zip -d "$RUNNER_TEMP/wclub-release"
+          unzip -q WClub-Combined-Calendar-Chat-Update.zip -d "$RUNNER_TEMP/wclub-release"
           test -f "$RUNNER_TEMP/wclub-release/wclubwork/package.json"
           test -f "$RUNNER_TEMP/wclub-release/wclubwork/firestore.rules"
 
